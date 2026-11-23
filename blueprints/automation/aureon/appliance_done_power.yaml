@@ -29,6 +29,15 @@ blueprint:
       default: 5
       selector:
         number: {min: 1, max: 60, unit_of_measurement: min}
+    min_cycle_minutes:
+      name: Duração mínima do programa (min)
+      description: >
+        Lava-louças param de consumir durante a secagem e em pausas do programa. A Alexa só avisa depois
+        deste tempo desde que a máquina ligou. Coloque um pouco menos que o programa mais curto que você usa
+        (ex.: programa de 3h → 150). 0 = desligado.
+      default: 0
+      selector:
+        number: {min: 0, max: 360, step: 5, unit_of_measurement: min}
     speakers:
       name: Alexas que anunciam
       description: >
@@ -69,6 +78,10 @@ blueprint:
 mode: single
 max_exceeded: silent
 variables:
+  power_entity: !input power_entity
+  idle_w: !input idle_w
+  idle_minutes: !input idle_minutes
+  min_cycle_minutes: !input min_cycle_minutes
   speakers: !input speakers
   announce_volume: !input announce_volume
   message_text: !input message
@@ -82,16 +95,27 @@ actions:
   # "Executar ações" (teste manual) fala na hora; de verdade, espera a máquina ficar em repouso.
   - variables:
       manual: "{{ trigger is not defined or (trigger.platform | default(none)) is none }}"
-  - wait_for_trigger:
-      - trigger: numeric_state
-        entity_id: !input power_entity
-        below: !input idle_w
-        for:
-          minutes: !input idle_minutes
-    timeout: "{{ '00:00:00' if manual else '08:00:00' }}"
-    continue_on_timeout: true
+      started: "{{ as_timestamp(now()) - 120 }}"
+  # Owner 2026-11-23: the dishwasher was announced as done while it was still drying (no consumption, 45 min left).
+  # Wait until the plug is in standby, then until it stays there for the chosen minutes; if the program has not run
+  # for its minimum duration yet, keep waiting (drying pauses and heating phases come and go).
+  - repeat:
+      sequence:
+        - wait_template: "{{ states(power_entity) | float(999) < (idle_w | float(5)) }}"
+          timeout: "{{ '00:00:00' if manual else '08:00:00' }}"
+          continue_on_timeout: true
+        - wait_template: "{{ states(power_entity) | float(0) >= (idle_w | float(5)) }}"
+          timeout:
+            minutes: "{{ 0 if manual else (idle_minutes | int(5)) }}"
+          continue_on_timeout: true
+      until:
+        - condition: template
+          value_template: >
+            {% set ran = as_timestamp(now()) - (started | float(0)) %}
+            {{ manual or ran > 8 * 3600
+               or (states(power_entity) | float(0) < (idle_w | float(5)) and ran >= (min_cycle_minutes | float(0)) * 60) }}
   - condition: template
-    value_template: "{{ manual or wait.trigger is not none }}"
+    value_template: "{{ manual or states(power_entity) | float(999) < (idle_w | float(5)) }}"
   - condition: or
     conditions:
       - condition: template
