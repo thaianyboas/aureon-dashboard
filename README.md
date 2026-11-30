@@ -1,5 +1,13 @@
 # AUREON Dashboard
 
+## AUREON Noir 1.9.1 — 2026-11-30
+
+- Configurações → Geral → Cores das luzes: "Cor real" (padrão) ou "Uma cor para cada luz" (só no visual).
+- Computador: barra do topo na largura da página com AUREON dentro; botões do AUREON Music maiores e legíveis; cartões dos cômodos (Tomadas e Luzes) do mesmo tamanho, até 4 aparelhos e "Ver mais".
+- Clima: todo termostato mostra a linha das últimas 6 h (reta quando estável).
+- Energia fica só na Casa toda (não aparece dentro de um cômodo).
+- Botão da seta para cima na cor do tema.
+
 ## AUREON Noir 1.9.0 — 2026-11-30
 
 - Novo tema Platina Noir Suave: o mesmo Platina Noir com menos luz (prata fosca, sem brilhos) — mais calmo em tela grande.

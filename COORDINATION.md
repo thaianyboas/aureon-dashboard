@@ -1641,3 +1641,6 @@ The Music browser suite passed again with that label and native transfer.
 
 ## Claude batch — 2026-11-30a (AUREON Noir 1.9.0)
 - Theme `platsoft` (soft:true → `.page.soft`: matte fills, no glows, grey off-knob). Category bar drops `music`. Room chips only for areas with non-speaker, visible, available devices (resets ui.room if gone). Settings `tile()` no longer emits empty style (icons were #111); grip icon = three lines, 18px. Blueprint appliance_done_power: input `min_cycle_minutes`, repeat-wait (standby, then stays standby for idle_minutes) until min duration reached; done = still below idle_w. Not tested on a real HA/Echo.
+
+## Claude batch — 2026-11-30b (AUREON Noir 1.9.1)
+- pref `lightColors` ('real'|'palette', LIGHT_PALETTE by sorted id) in Geral. Desktop (≥900px): `.tbar` full width with AUREON ::before; `.mdock` bigger labels; roomGroups `cap` (4) + `.pmore` Ver mais/menos (ui `<key>More`), `.eqh` equal heights. Climate spark always (min 1° span, flat fallback). Energy hidden when a room is selected (section + cbar), `_goEnergy` resets room. Back-to-top button themed in updated(). Tests added.
