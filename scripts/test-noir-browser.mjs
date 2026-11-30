@@ -172,6 +172,7 @@ console.log('behaviour');
   await new Promise((r) => setTimeout(r, 200));
   check(await shadow(page, `return ![...root.querySelectorAll('.top .btn')].some((b)=>/Tema/.test(b.textContent)) && !root.querySelector('.top .chip .i') || true`), 'theme lives in Settings');
   check(await page.evaluate(() => Object.keys(localStorage).some((k) => /aureon\.noir/.test(k) && /safnoite/.test(localStorage[k]))), 'theme choice is saved');
+  check(await page.evaluate(async () => { const d = document.getElementById('d'), keep = d._prefs.theme; d._save({ theme: 'platsoft' }); await new Promise((r) => setTimeout(r, 200)); const ok = d.shadowRoot.querySelector('.page').classList.contains('soft') && d._theme().name === 'Platina Noir Suave'; d._save({ theme: keep }); return ok; }), 'Platina Noir Suave: a calmer version of Platina Noir');
   check(await page.evaluate(() => { const d = document.getElementById('d'); const keep = d._prefs.theme; d._prefs.theme = 'rubi'; const ok = d._theme().id === 'rubimp'; d._prefs.theme = 'platina'; const ok2 = d._theme().id === 'platnoir'; d._prefs.theme = keep; return ok && ok2; }), 'old theme choices move to their jewel theme');
   await page.screenshot({ path: 'build/noir/theme-oceano.png' });
   // edit + rename
@@ -509,7 +510,7 @@ console.log('behaviour');
   await shadow(page, `[...root.querySelectorAll('.sheet .sthi')].find((b)=>/Geral/.test(b.textContent)).click()`); await new Promise((r) => setTimeout(r, 200));
   await page.screenshot({ path: 'build/noir/settings-geral.png' });
   await shadow(page, `root.querySelector('.sheet .thall').click()`); await new Promise((r) => setTimeout(r, 200));
-  check(await shadow(page, `return root.querySelectorAll('.sheet .thgal .thc').length === 44 && root.querySelectorAll('.sheet .thfam').length === 7 && !!root.querySelector('.sheet .thc.on .thok')`), 'theme gallery: 43 jewel themes + HA in 7 families, current one marked');
+  check(await shadow(page, `return root.querySelectorAll('.sheet .thgal .thc').length === 45 && root.querySelectorAll('.sheet .thfam').length === 7 && !!root.querySelector('.sheet .thc.on .thok')`), 'theme gallery: 44 jewel themes + HA in 7 families, current one marked');
   await page.screenshot({ path: 'build/noir/theme-gallery.png' });
   await shadow(page, `root.host._set({ settings: 'etiquetas' })`); await new Promise((r) => setTimeout(r, 200));
   await shadow(page, `const s=root.querySelector('.sheet .lbsel select'); s.value='lights'; s.dispatchEvent(new Event('change'))`); await new Promise((r) => setTimeout(r, 200));

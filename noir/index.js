@@ -20,6 +20,8 @@ export const BUILD = 'AUREON-NOIR-20261122r';
 
 export const THEMES = [
   // Owner 2026-11-22 ("tirar os antigos e colocar mais temas"): only the jewel themes remain; old ids map below.
+  // Owner 2026-11-30: the same Platina Noir with less light (on a big screen the white switches and glows were too bright).
+  { id: 'platsoft', name: 'Platina Noir Suave', desc: 'Prata fosca · menos luz', soft: true, accent: '#A3A4AA', a2: '#6C6E76', a3: '#222328', fg: '#C8C9CD', mut: '#80818A', onA: '#101012', bg: '#040405', card: '#0A0A0B', card2: '#080809', sunk: '#060607', raise: '#0C0C0E', line: '#17171A', line2: '#1F2023' },
   { id: 'platnoir', name: 'Platina Noir', desc: 'Prata · preto absoluto', accent: '#F4F4F6', a2: '#A7A9B0', a3: '#2A2B30', fg: '#F4F4F5', mut: '#A3A4AC', onA: '#121214', bg: '#050606', card: '#0B0B0C', card2: '#09090A', sunk: '#070708', raise: '#0E0E10', line: '#1A1A1D', line2: '#242528' },
   { id: 'fume', name: 'Fumê', desc: 'Cinza quente · fumaça', accent: '#ECE7E2', a2: '#9C948C', a3: '#332E2A', fg: '#F2F0F0', mut: '#9F9DA0', onA: '#151312', bg: '#070605', card: '#0D0C0B', card2: '#0B0A09', sunk: '#080707', raise: '#110F0E', line: '#1E1C1A', line2: '#2A2724' },
   { id: 'artico', name: 'Ártico', desc: 'Gelo · azul glacial', accent: '#EEF6FF', a2: '#A9C6E6', a3: '#22344A', fg: '#F2F5F8', mut: '#A4ADBD', onA: '#0E161F', bg: '#04070A', card: '#090E13', card2: '#070B10', sunk: '#05080C', raise: '#0B1118', line: '#161E28', line2: '#202A37' },
@@ -76,7 +78,7 @@ const themeId = (id) => THEME_ALIAS[id] || id || DEFAULT_THEME;
 const THEME_FAMS = [
   ['famLux', ['rubimp', 'esmreal', 'safnoite', 'champnoir', 'ametvel', 'ouronegro', 'bordcout', 'oceprof', 'cerejanoir']],
   ['famAtelier', ['cobrebrun', 'titazul', 'ambmel', 'orquidea', 'turqart', 'musgolat', 'coralcrep', 'areia', 'pavao']],
-  ['famNeutral', ['platnoir', 'fume', 'artico', 'salvia', 'marinho', 'nevoalilas', 'concreto', 'ourobranco']],
+  ['famNeutral', ['platnoir', 'platsoft', 'fume', 'artico', 'salvia', 'marinho', 'nevoalilas', 'concreto', 'ourobranco']],
   ['famVivid', ['absinto', 'tangerina', 'fucsia', 'cobalto', 'rosso', 'limao', 'mentaneon', 'ciano', 'chiclete', 'magma']],
   ['famSoft', ['glicinia', 'blush', 'caramelo']],
   ['famDeep', ['berinjela', 'bosque', 'anil', 'porto']],
@@ -622,7 +624,7 @@ class AureonDashboard extends LitElement {
     const secs = prefs.secOrder.filter((k) => show[k] && !(prefs.secHidden || []).includes(k) && (ui.domain === 'all' || ui.domain === k));
     // Owner 2026-11-18: AUREON Music sits above the room / device chips — the chips belong to the device sections.
     const musicTop = show.music && !(prefs.secHidden || []).includes('music');
-    return html`<div lang=${lang} class="page ${ui.edit ? 'editing' : ''} ${th.a2 ? 'prem' : ''}" style=${vars + pagebg} @click=${(e) => { if (ui.themeOpen && !e.composedPath().some((n) => n.classList?.contains('themeWrap'))) this._set({ themeOpen: false }); if (ui.alarmOpen && !e.composedPath().some((n) => n.classList?.contains('alw'))) this._set({ alarmOpen: false, alarmCode: '' }); }}>
+    return html`<div lang=${lang} class="page ${ui.edit ? 'editing' : ''} ${th.a2 ? 'prem' : ''} ${th.soft ? 'soft' : ''}" style=${vars + pagebg} @click=${(e) => { if (ui.themeOpen && !e.composedPath().some((n) => n.classList?.contains('themeWrap'))) this._set({ themeOpen: false }); if (ui.alarmOpen && !e.composedPath().some((n) => n.classList?.contains('alw'))) this._set({ alarmOpen: false, alarmCode: '' }); }}>
       <div class="wrap">
         ${ui.musicPage ? html`<div class="mpage">
           <div class="mpbar"><button class="btn sm" @click=${() => this._musicPage(false)}>${ic('left', 'i s')}${t('backHome')}</button></div>

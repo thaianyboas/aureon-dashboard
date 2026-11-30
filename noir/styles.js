@@ -1080,4 +1080,11 @@ select.numin{text-align:left}
 .editing .fh .rc{outline:1px dashed rgba(242,242,243,.18);outline-offset:3px}
 .editing .fh .rcs{align-items:flex-start}
 .grip .i,.grip svg.i.s{width:18px;height:18px}.chk>.ti:not(.tint):not([style*="gradient"]){color:var(--fg2,#D4D4D8)}
+/* "Suave" themes (owner 2026-11-30): matte metal, no glows — calmer on a big screen. */
+.soft .switch[aria-checked="true"] span,.soft .prem .switch[aria-checked="true"] span{box-shadow:none!important}
+.soft [style*="background:var(--accent)"],.soft .btn.pri,.soft .cbt.on,.soft .tbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
+.soft .card,.soft .tile,.soft .rc,.soft .sheet{box-shadow:none}
+.soft .tdot,.soft .fh .rav>i{box-shadow:none!important}
+.soft .clock{filter:brightness(.92)}
+.soft .switch:not([aria-checked="true"]) span i{background:#8E8F96;box-shadow:none}
 `;
