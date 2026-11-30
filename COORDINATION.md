@@ -1638,3 +1638,6 @@ The Music browser suite passed again with that label and native transfer.
 
 ## Claude batch — 2026-11-22r (AUREON Noir 1.8.9)
 - Fix: top-bar `.tbtn` rules scoped to `.tbar` (they squeezed light tiles' `.tbtn` in edit mode). Phone edit banner one slim row (`.bl` labels hidden ≤600px). `.editbar .ent` inline. Room reorder in edit mode: `.rcw/.rcmv` ‹ › via `_move('rooms', …)`. Tests: readable light tiles in edit mode, room move.
+
+## Claude batch — 2026-11-30a (AUREON Noir 1.9.0)
+- Theme `platsoft` (soft:true → `.page.soft`: matte fills, no glows, grey off-knob). Category bar drops `music`. Room chips only for areas with non-speaker, visible, available devices (resets ui.room if gone). Settings `tile()` no longer emits empty style (icons were #111); grip icon = three lines, 18px. Blueprint appliance_done_power: input `min_cycle_minutes`, repeat-wait (standby, then stays standby for idle_minutes) until min duration reached; done = still below idle_w. Not tested on a real HA/Echo.

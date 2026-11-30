@@ -1,5 +1,13 @@
 # AUREON Dashboard
 
+## AUREON Noir 1.9.0 — 2026-11-30
+
+- Novo tema Platina Noir Suave: o mesmo Platina Noir com menos luz (prata fosca, sem brilhos) — mais calmo em tela grande.
+- A barra de categorias não mostra mais "AUREON Music" (o player já está em cima).
+- "Sem cômodo" só aparece se tiver algo para mostrar (caixas de som, ocultos e indisponíveis não contam).
+- Seções: ícones e o ≡ de arrastar voltam a ficar visíveis.
+- Blueprint "Alexa avisa o fim do ciclo (tomada)": nova opção "Duração mínima do programa" — a lava-louças não é mais anunciada durante a secagem. Reimporte o blueprint no Home Assistant para usar.
+
 ## AUREON Noir 1.8.9 — 2026-11-22
 
 - Modo edição corrigido: os nomes das luzes não ficam mais espremidos em uma letra por linha.
