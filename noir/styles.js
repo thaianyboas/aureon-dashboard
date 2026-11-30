@@ -1049,7 +1049,7 @@ select.numin{text-align:left}
 .top{flex-direction:column;align-items:stretch;gap:14px}
 .top .wordmark{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--mut)));-webkit-background-clip:text;background-clip:text;color:transparent}
 .prem .top .wordmark{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text}
-.tbar{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -20px #000;max-width:620px}
+.tbar{display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -20px #000}
 .tlive{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border:0;border-radius:999px;background:rgba(0,0,0,.35);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
 .tlive b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.tlive>.i{color:var(--accent)}
 .tdot{width:6px;height:6px;border-radius:50%;background:#7EE0A8;box-shadow:0 0 8px #7EE0A8;animation:tdot 2.4s ease-in-out infinite}
@@ -1087,4 +1087,14 @@ select.numin{text-align:left}
 .soft .tdot,.soft .fh .rav>i{box-shadow:none!important}
 .soft .clock{filter:brightness(.92)}
 .soft .switch:not([aria-checked="true"]) span i{background:#8E8F96;box-shadow:none}
+/* Music dock on big screens (owner 2026-11-30: "não dá pra ler"): bigger labels and icons. */
+@container (min-width:900px){
+  .mchips.mdock{max-width:760px}
+  .mdock .dc.dk{min-height:76px;gap:7px}
+  .mdock .dk .dki{width:40px;height:40px}.mdock .dk .dki .i{width:21px;height:21px}
+  .mdock .dk .dkl,.mchips.mdock .dk .dkl{font-size:13px;letter-spacing:0;color:color-mix(in srgb,var(--fg) 82%,transparent)}
+  .mdock .dk.on .dkl{color:var(--fg)}
+}
+/* Owner 2026-11-30: on a computer the top capsule spans the page like the cards below; AUREON sits inside it. */
+@container (min-width:900px){.top{flex-direction:row;align-items:center;gap:0}.top .wordmark{display:none}.tbar{flex:1;padding-left:22px}.tbar:before{content:'AUREON';font-size:13px;font-weight:500;letter-spacing:.55em;margin-right:18px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--mut)));-webkit-background-clip:text;background-clip:text;color:transparent}.prem .tbar:before{background-image:linear-gradient(90deg,var(--a1),var(--a2))}}
 `;

@@ -311,6 +311,9 @@ class AureonDashboard extends LitElement {
     for (const v of (this._cardEls || new Map()).values()) if (v.el && v.el.hass !== this.hass) v.el.hass = this.hass;
     for (const el of [this._prevEl, this._cfgEl]) if (el && el.hass !== this.hass) el.hass = this.hass;
     const th = this._theme();
+    // Owner 2026-11-30: the back-to-top button follows the theme (it lives in document.body, outside our styles).
+    if (this._topBtn) { const pg = this.renderRoot.querySelector('.page'), cs = pg && getComputedStyle(pg), acc = cs?.getPropertyValue('--accent').trim(), card = cs?.getPropertyValue('--card').trim();
+      if (acc && this._topBtn.dataset.acc !== acc + card) { Object.assign(this._topBtn.style, { color: acc, background: `color-mix(in srgb, ${card || '#121214'} 86%, transparent)`, border: `1px solid color-mix(in srgb, ${acc} 22%, transparent)`, boxShadow: th.soft ? '0 10px 24px -10px rgba(0,0,0,.8)' : `0 12px 30px -8px rgba(0,0,0,.8), 0 0 18px -8px ${acc}` }); this._topBtn.dataset.acc = acc + card; } }
     if (th.ha) { const c = getComputedStyle(this).getPropertyValue('--primary-color'); const rgb = hexRgb(c); if (rgb !== this._accentRgb) { this._accentRgb = rgb; this.requestUpdate(); } }
   }
 
