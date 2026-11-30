@@ -624,7 +624,8 @@ class AureonDashboard extends LitElement {
       covers: m.covers.length, openings: m.openings.length, security: m.cams.length + m.locks.length + m.alarms.length, tv: m.tvs.length, music: m.speakers.length || m.accounts.length
     };
     const secRender = { lights: () => this.sLights(ctx), climate: () => this.sClimate(ctx), plugs: () => this.sPlugs(ctx), energy: () => this.sEnergy(ctx), covers: () => this.sCovers(ctx), openings: () => this.sOpenings(ctx), security: () => this.sSecurity(ctx), tv: () => this.sTV(ctx), music: () => this.sMusic(ctx) };
-    const secs = prefs.secOrder.filter((k) => show[k] && !(prefs.secHidden || []).includes(k) && (ui.domain === 'all' || ui.domain === k));
+    // Owner 2026-11-30: Energia is about the whole home — not shown inside a single room.
+    const secs = prefs.secOrder.filter((k) => show[k] && !(prefs.secHidden || []).includes(k) && (ui.domain === 'all' || ui.domain === k) && !(k === 'energy' && ui.room !== 'all'));
     // Owner 2026-11-18: AUREON Music sits above the room / device chips — the chips belong to the device sections.
     const musicTop = show.music && !(prefs.secHidden || []).includes('music');
     return html`<div lang=${lang} class="page ${ui.edit ? 'editing' : ''} ${th.a2 ? 'prem' : ''} ${th.soft ? 'soft' : ''}" style=${vars + pagebg} @click=${(e) => { if (ui.themeOpen && !e.composedPath().some((n) => n.classList?.contains('themeWrap'))) this._set({ themeOpen: false }); if (ui.alarmOpen && !e.composedPath().some((n) => n.classList?.contains('alw'))) this._set({ alarmOpen: false, alarmCode: '' }); }}>
@@ -707,7 +708,8 @@ class AureonDashboard extends LitElement {
     const d = pts.map((x, i) => (i ? 'L' : 'M') + (1 + 36 * (x.t - t0) / Math.max(1, t1 - t0)).toFixed(1) + ' ' + (14 - 12 * (x.w - lo) / span).toFixed(1)).join(' ');
     return svg`<svg class="tspark" viewBox="0 0 38 16" aria-hidden="true"><path d=${d}></path></svg>`;
   }
-  _goEnergy() {
+  async _goEnergy() {
+    if (this._ui.room !== 'all' || !['all', 'energy'].includes(this._ui.domain)) { this._set({ room: 'all', domain: 'all' }); await this.updateComplete; }
     const h = this.renderRoot.querySelector('.ehero'); if (!h) return;
     h.closest('.sec')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
@@ -1578,8 +1580,9 @@ class AureonDashboard extends LitElement {
     const hid = new Set(this._prefs.hidden || []), mus = new Set(m.speakers.map((x) => x.id));
     const roomsOrd = this._sorted('rooms', m.areas.filter((a) => (m.byArea[a.id] || []).some((d) => !mus.has(d.id) && !d.unavailable && !d.hidden && !hid.has(d.id))).map((a) => ({ ...a, name: a.name })));
     if (ui.room !== 'all' && !roomsOrd.some((r) => r.id === ui.room)) queueMicrotask(() => this._set({ room: 'all' }));
+    if (ui.room !== 'all' && ui.domain === 'energy') queueMicrotask(() => this._set({ domain: 'all' }));
     const chips = [{ id: 'all', name: t('allHome') }, ...roomsOrd];
-    const doms = [['all', t('all')], ['lights', t('lightsShort')], ['climate', t('climateShort')], ['plugs', t('plugsShort')], ['energy', t('energyShort')], ['covers', t('coversShort')], ['openings', t('openingsShort')], ['security', t('securityShort')], ['tv', t('tvs')]].filter(([k]) => k === 'all' || show[k]); // music has its own player above (owner 2026-11-30)
+    const doms = [['all', t('all')], ['lights', t('lightsShort')], ['climate', t('climateShort')], ['plugs', t('plugsShort')], ['energy', t('energyShort')], ['covers', t('coversShort')], ['openings', t('openingsShort')], ['security', t('securityShort')], ['tv', t('tvs')]].filter(([k]) => k === 'all' || (show[k] && !(k === 'energy' && ui.room !== 'all'))); // music has its own player above (owner 2026-11-30)
     const inR = (list) => list.filter((d) => ui.room === 'all' || d.area === ui.room).length;
     const counts = { lights: inR(m.lights), climate: inR(m.climate), plugs: inR(m.plugs), energy: Math.max(inR(m.metered) + inR(m.loosePower), m.energyMeters.filter((e) => ui.room === 'all' || e.area === ui.room).length), covers: inR(m.covers), openings: inR(m.openings), security: inR(m.cams) + inR(m.locks) + m.alarms.length, tv: inR(m.tvs), music: inR(m.speakers) };
     const dIc = { all: 'apps', lights: 'bulb', climate: 'therm', plugs: 'plug', energy: 'bolt', covers: 'blind', openings: 'door', security: 'shield', tv: 'tv', music: 'note' };
@@ -1633,7 +1636,7 @@ class AureonDashboard extends LitElement {
     // Owner 2026-11-22 chose Luzes "1 · linhas do C + A": each light is a full-width row that fills with its own
     // colour up to its brightness; drag sideways on the row to dim, tap the row or the switch to turn it on/off.
     if (!this._ui.edit) return html`<section class="sec">${head}${this.roomGroups('light', list, m, t, {
-      icon: 'bulb', lit: (l) => l.on, grpCls: 'pgx lgx', listCls: 'lbxs',
+      icon: 'bulb', lit: (l) => l.on, grpCls: 'pgx lgx eqh', listCls: 'lbxs', cap: 4,
       grpStyle: (on) => { if (!on.length) return ''; const top = on.slice().sort((x, y) => y.b - x.b)[0]; return `--lc:${top.rgb.join(',')}`; },
       dotStyle: (on) => { if (!on.length) return ''; const top = on.slice().sort((x, y) => y.b - x.b)[0], rgb = top.rgb.join(','); return `background:${rgba(rgb, 0.16)};color:rgb(${rgb});border-color:${rgba(rgb, 0.4)};box-shadow:0 0 20px -6px ${rgba(rgb, 0.9)}`; },
       metaFn: (items, on) => html`<span class="pxw"><small>${t('ofOn', { a: on.length, b: items.length })}</small></span>`,
@@ -1724,12 +1727,13 @@ class AureonDashboard extends LitElement {
         const ago = (ms) => { let v = null; for (const p of pts) if (p.t <= now - ms) v = p.v; return v; };
         const h1 = ago(3600000), trend = c.cur != null && h1 != null ? Math.round((c.cur - h1) * 10) / 10 : null;
         let eta = null; if (heating && trend != null && trend >= 0.05 && diff != null && diff < 0) { const mins = Math.round((-diff / trend) * 60); if (mins <= 600) eta = mins < 60 ? mins + ' ' + t('min') : (Math.round(mins / 30) / 2).toLocaleString(lang) + ' h'; }
-        const series = []; if (pts.length) { for (let i = 0; i <= 24; i++) { const at = now - 6 * 3600000 + i * 900000; let v = null; for (const p of pts) if (p.t <= at) v = p.v; if (v == null && i === 0) v = pts[0].v; series.push(v ?? series[series.length - 1] ?? null); } if (c.cur != null) series[series.length - 1] = c.cur; }
-        const sv = series.filter((v) => v != null), showSpark = sv.length > 3 && Math.max(...sv) - Math.min(...sv) >= 0.05;
+        const series = []; if (pts.length) { for (let i = 0; i <= 24; i++) { const at = now - 6 * 3600000 + i * 900000; let v = null; for (const p of pts) if (p.t <= at) v = p.v; if (v == null && i === 0) v = pts[0].v; series.push(v ?? series[series.length - 1] ?? null); } if (c.cur != null) series[series.length - 1] = c.cur; } else if (c.cur != null) for (let i = 0; i <= 24; i++) series.push(c.cur);
+        const sv = series.filter((v) => v != null), showSpark = sv.length > 3; // owner 2026-11-30: every room shows its line, a steady temperature as a flat one
         let spark = nothing;
         if (showSpark) {
           const tIn = target != null && Math.abs(target - (sv.reduce((a, b) => a + b, 0) / sv.length)) <= 2.5;
-          const mn = Math.min(...sv, tIn ? target : Infinity) - 0.15, mx = Math.max(...sv, tIn ? target : -Infinity) + 0.15, W = 200, H = 34;
+          let mn = Math.min(...sv, tIn ? target : Infinity) - 0.15, mx = Math.max(...sv, tIn ? target : -Infinity) + 0.15; const W = 200, H = 34;
+          if (mx - mn < 1) { const mid = (mx + mn) / 2; mn = mid - 0.5; mx = mid + 0.5; }
           const X = (i) => (i / (series.length - 1)) * W, Y = (v) => H - ((v - mn) / (mx - mn)) * (H - 6);
           let d = ''; series.forEach((v, i) => { if (v == null) return; if (!d) { d = `M${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; return; } const pv = series[i - 1] ?? v, xm = (X(i - 1) + X(i)) / 2; d += ` C${xm.toFixed(1)} ${Y(pv).toFixed(1)} ${xm.toFixed(1)} ${Y(v).toFixed(1)} ${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; });
           const ly = Y(series[series.length - 1]);
@@ -1788,7 +1792,7 @@ class AureonDashboard extends LitElement {
   // ── plugs ────────────────────────────────────────────────────────────────
   // Room groups (owner 2026-11-16: long lists on the phone). Folded on phones, open on wide screens, open when one
   // room is filtered. rowFn renders one device; metaFn the right side of the room header.
-  roomGroups(key, list, m, t, { icon, lit, metaFn, rowFn, dotStyle, grpCls = '', listCls = 'plist', grpStyle }) {
+  roomGroups(key, list, m, t, { icon, lit, metaFn, rowFn, dotStyle, grpCls = '', listCls = 'plist', grpStyle, cap = 0 }) {
     const groups = [];
     for (const d of list) { let g = groups.find((x) => x.area === (d.area || '')); if (!g) groups.push(g = { area: d.area || '', name: d.areaName || t('noArea'), items: [] }); g.items.push(d); }
     const order = new Map(m.areas.map((a, i) => [a.id, i]));
@@ -1803,7 +1807,14 @@ class AureonDashboard extends LitElement {
           <span class="pmeta">${metaFn(g.items, on)}</span>
           ${single ? nothing : html`<span class="pchev" aria-hidden="true">${ic('down', 'i s')}</span>`}
         </button>
-        ${isOpen ? html`<div class=${listCls}>${!g.items[0]?.areaName ? html`<span class="nahint">${ic('pin', 'i s')}${t('noAreaHint')}</span>` : nothing}${repeat(g.items, (d) => d.id, rowFn)}</div>` : nothing}
+        ${isOpen ? (() => {
+          // Owner 2026-11-30 ("tudo do mesmo tamanho… se tiver mais coisas, ver mais"): on a wide screen each room card
+          // shows the same number of devices; the rest behind "Ver mais".
+          const mo = this._ui[key + 'More'] || {}, lim = cap && !single && groups.length > 1 && this.clientWidth >= 900 && !mo[g.area] ? cap : 0;
+          const shown = lim ? g.items.slice(0, lim) : g.items, more = g.items.length - shown.length;
+          return html`<div class=${listCls}>${!g.items[0]?.areaName ? html`<span class="nahint">${ic('pin', 'i s')}${t('noAreaHint')}</span>` : nothing}${repeat(shown, (d) => d.id, rowFn)}</div>
+          ${more > 0 ? html`<button class="pmore" @click=${() => this._set({ [key + 'More']: { ...mo, [g.area]: true } })}>${t('seeMoreN', { n: more })}${ic('down', 'i s')}</button>`
+            : cap && mo[g.area] && g.items.length > cap ? html`<button class="pmore" @click=${() => this._set({ [key + 'More']: { ...mo, [g.area]: false } })}>${t('seeLess')}${ic('up', 'i s')}</button>` : nothing}`; })() : nothing}
       </div>`;
     })}</div>`;
   }
@@ -1816,7 +1827,7 @@ class AureonDashboard extends LitElement {
     // Owner 2026-11-22 chose Tomadas concept A "Painel": per room a glass card, each device a tile with its own icon
     // (lit when on), its watts and the switch; protected ones show a lock label instead of the switch.
     if (!this._ui.edit) return html`<section class="sec">${head}${this.roomGroups('plug', list, m, t, {
-      icon: 'plug', lit: (p) => p.on, grpCls: 'pgx', listCls: 'ptg',
+      icon: 'plug', lit: (p) => p.on, grpCls: 'pgx eqh', listCls: 'ptg', cap: 4,
       metaFn: (items, on) => { const w = Math.round(on.reduce((s2, p) => s2 + (p.w || 0), 0)); return html`<span class="pxw">${w ? html`<b>${w} W</b>` : nothing}<small>${t('plugsHead', { a: on.length, b: items.length })}</small></span>`; },
       rowFn: (p) => html`<div class=${'ptl' + (p.on ? ' on' : '') + (p.unavailable ? ' na' : '')}>
           <div class="ptop"><span class="pti" aria-hidden="true">${ic(devIc(p.name))}</span>

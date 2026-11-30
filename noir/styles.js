@@ -1097,4 +1097,12 @@ select.numin{text-align:left}
 }
 /* Owner 2026-11-30: on a computer the top capsule spans the page like the cards below; AUREON sits inside it. */
 @container (min-width:900px){.top{flex-direction:row;align-items:center;gap:0}.top .wordmark{display:none}.tbar{flex:1;padding-left:22px}.tbar:before{content:'AUREON';font-size:13px;font-weight:500;letter-spacing:.55em;margin-right:18px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--mut)));-webkit-background-clip:text;background-clip:text;color:transparent}.prem .tbar:before{background-image:linear-gradient(90deg,var(--a1),var(--a2))}}
+/* Equal room cards on wide screens (owner 2026-11-30). */
+@container (min-width:900px){
+  .pgrid:has(.eqh){align-items:stretch}
+  .pgrp.eqh{display:flex;flex-direction:column}.pgrp.eqh>.ptg,.pgrp.eqh>.lbxs{flex:1;align-content:start}
+  .pgrp.eqh .ptg{grid-auto-rows:auto;align-items:stretch}.pgrp.eqh .ptl{min-height:128px}
+}
+.pmore{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 12px 12px;min-height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
+.pmore:hover{color:var(--fg);border-color:var(--line2)}
 `;
