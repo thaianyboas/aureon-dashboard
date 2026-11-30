@@ -1105,4 +1105,5 @@ select.numin{text-align:left}
 }
 .pmore{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 12px 12px;min-height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
 .pmore:hover{color:var(--fg);border-color:var(--line2)}
+.lcsw{display:grid!important;grid-template-columns:1fr 1fr;gap:3px;padding:6px}.lcsw i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor}
 `;

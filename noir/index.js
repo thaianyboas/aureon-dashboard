@@ -206,6 +206,8 @@ const ROOM_IC = [['sofa', /wohn|living|sala|lounge|stube/i], ['bed', /schlaf|bed
 const roomIc = (n) => (ROOM_IC.find(([, re]) => re.test(n)) || ['door'])[0];
 const srcIc = (n) => (SRC_IC.find(([, , re]) => re.test(n)) || ['tv', 1])[0];
 const srcRank = (n) => (SRC_IC.find(([, , re]) => re.test(n)) || [0, 1])[1];
+// Owner 2026-11-30: optional "each light its own colour" — a calm, varied palette (warm, rose, violet, teal…).
+const LIGHT_PALETTE = [[255, 186, 120], [255, 140, 160], [170, 140, 255], [110, 205, 210], [255, 214, 150], [140, 190, 255], [230, 150, 230], [150, 220, 160], [255, 165, 110], [200, 180, 255], [255, 120, 120], [120, 230, 200], [255, 200, 220], [190, 230, 120]];
 const ic = (n, cls = 'i') => svg`<svg class=${cls} viewBox="0 0 24 24" aria-hidden="true"><path d=${P[n]}></path></svg>`;
 const WX = { 'clear-night': 'moon', cloudy: 'cloud', exceptional: 'sun', fog: 'fog', hail: 'snow', lightning: 'storm', 'lightning-rainy': 'storm', partlycloudy: 'partly', pouring: 'rain', rainy: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', sunny: 'sun', windy: 'wind', 'windy-variant': 'wind' };
 const WXC = { sun: '#F5D08A', moon: '#C9D8F5', partly: '#F5D08A', rain: '#8FB8FF', storm: '#B9A8FF', snow: '#E6F0FF', fog: '#A1A1AA', wind: '#C9D8F5', cloud: '#C9D8F5' };
@@ -605,6 +607,7 @@ class AureonDashboard extends LitElement {
     const now = new Date();
     const ui = this._ui, prefs = this._prefs;
     const m = buildModel(this.hass, { now, labels: this._labels, aliases: prefs.aliases, hidden: prefs.hidden, forceShow: prefs.forceShow, noAreaName: t('noArea') });
+    if (prefs.lightColors === 'palette') { const ids = m.lights.map((l) => l.id).sort(); m.lights.forEach((l) => { l.rgb = LIGHT_PALETTE[ids.indexOf(l.id) % LIGHT_PALETTE.length]; }); }
     if (this._topBtn) { this._topBtn.setAttribute('aria-label', t('toTop')); this._topBtn.title = t('toTop'); }
     this._peopleEta(m, now);
     this._applMap(m);
@@ -1336,6 +1339,10 @@ class AureonDashboard extends LitElement {
             <span class="thpv" aria-hidden="true"><span class="thglow"></span><span class="thcard"><i class="thclock">21:39</i><i class="thline"></i><i class="thdots"><b></b><b></b><b></b></i></span><span class="thpill"></span></span>
             <span class="thtx"><b>${x.name}</b><small>${x.desc}</small></span>${on ? html`<span class="thok">${ic('check', 'i s')}</span>` : nothing}</button>`; })}</div>`)}
         <button class="thall" @click=${() => this._set({ thAll: !ui.thAll })}><span>${ui.thAll ? t('thFewer') : THEME_FAMS.filter(([, ids]) => !ids.includes(themeId(prefs.theme))).map(([fk]) => t(fk)).join(' · ')}</span><b>${ui.thAll ? t('thFewerB') : t('thAll')}${ic(ui.thAll ? 'up' : 'right', 'i s')}</b></button>`, false, false)}
+        ${grp('lcol', t('stLightColors'), html`${[['real', t('lcReal'), t('lcRealHint')], ['palette', t('lcPalette'), t('lcPaletteHint')]].map(([k, n, h]) => html`<div class="chk">
+          ${k === 'real' ? tile('bulb', TINT.gold) : html`<span class="ti lcsw" aria-hidden="true">${LIGHT_PALETTE.slice(0, 4).map((c) => html`<i style=${`background:rgb(${c.join(',')})`}></i>`)}</span>`}
+          <span class="grow txt"><b>${n}</b><small>${h}</small></span>
+          <button class=${'offchk' + ((prefs.lightColors || 'real') === k ? ' on' : '')} role="radio" aria-checked=${(prefs.lightColors || 'real') === k ? 'true' : 'false'} aria-label=${n} @click=${() => this._save({ lightColors: k })}>${(prefs.lightColors || 'real') === k ? ic('check', 'i s') : nothing}</button></div>`)}`)}
         ${grp('mapw', t('stMapWeather'), html`<div class="chk">${tile('mapI', TINT.blue)}<span class="grow txt"><b>${t('stDefaultView')}</b></span><span class="seg"><button aria-pressed=${prefs.view !== '2d' ? 'true' : 'false'} @click=${() => this._save({ view: '3d' })}>3D</button><button aria-pressed=${prefs.view === '2d' ? 'true' : 'false'} @click=${() => this._save({ view: '2d' })}>${t('plan').toUpperCase()}</button></span></div>
         ${weathers.length > 1 ? html`<div class="chk">${tile('cloud', TINT.silver)}<span class="grow txt"><b>${t('forecastT')}</b></span><select style="min-height:40px;border-radius:10px;background:var(--sunk);color:var(--fg);border:1px solid var(--line2);padding:0 10px;font:inherit" @change=${(e) => { this._save({ weather: e.target.value }); this._fcFor = null; this.requestUpdate(); }}>${weathers.map((w) => html`<option value=${w} ?selected=${(prefs.weather || weathers[0]) === w}>${this.hass.states[w].attributes.friendly_name || w}</option>`)}</select></div>` : nothing}`)}
         ${grp('energy', t('energy'), html`
