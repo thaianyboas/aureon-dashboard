@@ -115,7 +115,7 @@ const P = {
   sections: 'M4 5h16v5H4zM4 14h16v5H4z',
   shuffle: 'M4 7h3c4 0 6 10 10 10h3M17 4l3 3-3 3M4 17h3c1.5 0 2.6-1.4 3.6-3M14 9.5C15 8 16 7 17 7h3M17 14l3 3-3 3', vol: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6',
   washer: 'M4 3h16v18H4zM12 17.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM7 6.5h2', dish: 'M4 3h16v18H4zM4 8h16M8 13h8M8 16.5h8', robot: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
-  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', camOff: 'M3 3l18 18M15 10l6-3v10l-2-1M10 7h5v5M3 7h3v10h9', grip: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', camOff: 'M3 3l18 18M15 10l6-3v10l-2-1M10 7h5v5M3 7h3v10h9', grip: 'M5 8h14M5 12h14M5 16h14',
   rain: 'M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM8 18l-1 3M12 18l-1 3M16 18l-1 3', snow: 'M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM8 19h.01M12 21h.01M16 19h.01M10 20.5h.01M14 20.5h.01',
   storm: 'M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM12.5 15l-2 4h3l-2 4', fog: 'M4 9h16M6 13h12M4 17h16M8 21h8', moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
   partly: 'M8 2.5v1.5M2.5 8H4M4.1 4.1l1 1M11.9 4.1l-1 1M5.5 10.5A3.5 3.5 0 0 1 11 6M9 20h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 13.5 3.3 3.3 0 0 0 9 20z', wind: 'M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8',
@@ -1300,7 +1300,7 @@ class AureonDashboard extends LitElement {
     // Owner 2026-11-22 ("lista de vidro" everywhere): a group's rows sit in one glass list with hairlines.
     const grp = (key, title, content, defClosed = false, list = true) => { const k = tab + ':' + key, closed = fold[k] ?? defClosed;
       return html`<div class=${'sgrp' + (closed ? ' closed' : '')}><button class="stgh" aria-expanded=${closed ? 'false' : 'true'} @click=${() => this._save({ stFold: { ...(this._prefs.stFold || {}), [k]: !closed } })}><span class="eyebrow">${title}</span>${ic('down', 'i s')}</button>${closed ? nothing : html`<div class=${'stgb' + (list ? ' gl' : '')}>${content}</div>`}</div>`; };
-    const tile = (n, tint) => html`<span class="ti" style=${tint ? `background:linear-gradient(160deg,${tint})` : ''}>${ic(n, 'i s')}</span>`;
+    const tile = (n, tint) => tint ? html`<span class="ti tint" style=${`background:linear-gradient(160deg,${tint})`}>${ic(n, 'i s')}</span>` : html`<span class="ti">${ic(n, 'i s')}</span>`;
     const TINT = { gold: '#F2E2BF,#C6A76F', green: '#C9F2DA,#6FC796', blue: '#D6E6FF,#7FA4E0', violet: '#EAD9FF,#A98AD8', coral: '#FFE0D0,#E39D7B', silver: '#ECECEE,#9C9CA2' };
     const hints = { geral: t('stHintGeneral'), modos: t('stHintModes'), aparelhos: t('stHintAppl'), secoes: t('stHintSections'), etiquetas: t('stHintLabels'), dispositivos: t('stHintDevices'), sobre: t('stHintAbout') };
     const icons = { geral: 'palette', modos: 'home', aparelhos: 'washer', secoes: 'sections', etiquetas: 'eye', dispositivos: 'plug', sobre: 'gear' };
@@ -1568,9 +1568,13 @@ class AureonDashboard extends LitElement {
   // ── filters ──────────────────────────────────────────────────────────────
   filters({ m, t }, show) {
     const ui = this._ui;
-    const roomsOrd = this._sorted('rooms', m.areas.map((a) => ({ ...a, name: a.name })));
+    // Owner 2026-11-30: a room chip only when it has something the filters can show (speakers live in the player;
+    // hidden or unavailable devices don't count) — e.g. "Sem cômodo" with only an Echo no longer appears.
+    const hid = new Set(this._prefs.hidden || []), mus = new Set(m.speakers.map((x) => x.id));
+    const roomsOrd = this._sorted('rooms', m.areas.filter((a) => (m.byArea[a.id] || []).some((d) => !mus.has(d.id) && !d.unavailable && !d.hidden && !hid.has(d.id))).map((a) => ({ ...a, name: a.name })));
+    if (ui.room !== 'all' && !roomsOrd.some((r) => r.id === ui.room)) queueMicrotask(() => this._set({ room: 'all' }));
     const chips = [{ id: 'all', name: t('allHome') }, ...roomsOrd];
-    const doms = [['all', t('all')], ['lights', t('lightsShort')], ['climate', t('climateShort')], ['plugs', t('plugsShort')], ['energy', t('energyShort')], ['covers', t('coversShort')], ['openings', t('openingsShort')], ['security', t('securityShort')], ['tv', t('tvs')], ['music', t('musicShort')]].filter(([k]) => k === 'all' || show[k]);
+    const doms = [['all', t('all')], ['lights', t('lightsShort')], ['climate', t('climateShort')], ['plugs', t('plugsShort')], ['energy', t('energyShort')], ['covers', t('coversShort')], ['openings', t('openingsShort')], ['security', t('securityShort')], ['tv', t('tvs')]].filter(([k]) => k === 'all' || show[k]); // music has its own player above (owner 2026-11-30)
     const inR = (list) => list.filter((d) => ui.room === 'all' || d.area === ui.room).length;
     const counts = { lights: inR(m.lights), climate: inR(m.climate), plugs: inR(m.plugs), energy: Math.max(inR(m.metered) + inR(m.loosePower), m.energyMeters.filter((e) => ui.room === 'all' || e.area === ui.room).length), covers: inR(m.covers), openings: inR(m.openings), security: inR(m.cams) + inR(m.locks) + m.alarms.length, tv: inR(m.tvs), music: inR(m.speakers) };
     const dIc = { all: 'apps', lights: 'bulb', climate: 'therm', plugs: 'plug', energy: 'bolt', covers: 'blind', openings: 'door', security: 'shield', tv: 'tv', music: 'note' };

@@ -996,7 +996,7 @@ select.numin{text-align:left}
 .stgb.gl>.chk+.chk:before,.stgb.gl .applcfg>.chk+.chk:before{content:'';position:absolute;top:0;left:60px;right:0;height:1px;background:rgba(255,255,255,.06)}
 .stgb.gl>span.muted,.stgb.gl>.muted{padding:12px 16px 4px}
 .chk>.ti{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--mut)}
-.chk>.ti[style]{color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px -4px rgba(0,0,0,.8)}
+.chk>.ti.tint,.chk>.ti[style*="gradient"]{color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px -4px rgba(0,0,0,.8)}
 .chk>.ti .i{width:17px;height:17px}
 .stgb.gl .chk small{font-size:12px}
 .stgb.gl .numin{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.1);border-radius:12px}
@@ -1079,4 +1079,5 @@ select.numin{text-align:left}
 .rcmv{display:flex;gap:6px}.rcmv .ib{width:34px;height:30px;min-height:30px;border-radius:10px}
 .editing .fh .rc{outline:1px dashed rgba(242,242,243,.18);outline-offset:3px}
 .editing .fh .rcs{align-items:flex-start}
+.grip .i,.grip svg.i.s{width:18px;height:18px}.chk>.ti:not(.tint):not([style*="gradient"]){color:var(--fg2,#D4D4D8)}
 `;
